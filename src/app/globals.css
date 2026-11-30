@@ -194,6 +194,11 @@ header nav a[aria-current="page"]:after {
   display: flex;
   align-items: center;
 }
+/* Right to left: the arch, the verse and the side card are drawn on the right of the
+   photo, so the headline keeps its place on the left. */
+[dir="rtl"] .hero-content {
+  flex-direction: row-reverse;
+}
 .hero-copy {
   padding: 55px 0 65px;
   max-width: 630px;

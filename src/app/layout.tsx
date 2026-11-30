@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 
+import Script from "next/script";
+
 import { ChatWidget } from "@/components/chat-widget";
+import { IxlHydrated } from "@/components/IxlHydrated";
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -79,8 +82,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    // /ixl/i18n.js sets lang and dir before React hydrates (saved pick, country, browser, English).
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body>
+        <Script src="/ixl/i18n.js" strategy="beforeInteractive" />
+        <IxlHydrated />
         <Providers>
           <a
             href="#main"
