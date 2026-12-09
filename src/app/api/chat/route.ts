@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { HALAXIS_SYSTEM_PROMPT } from "@/lib/ai/system-prompt";
-import { createAIProvider } from "@/lib/ai/provider";
+import { completeHalaChat } from "@/lib/ai/hala";
 import type { ChatMessage } from "@/lib/ai/types";
 import { isAiConfigured } from "@/lib/flags";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+
+export const maxDuration = 60;
+export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({
   messages: z
@@ -53,34 +55,21 @@ export async function POST(request: Request) {
   const messages = parsed.data.messages as ChatMessage[];
 
   try {
-    const provider = createAIProvider();
-    const encoder = new TextEncoder();
-    const stream = new ReadableStream({
-      async start(controller) {
-        try {
-          for await (const token of provider.stream({
-            messages,
-            system: HALAXIS_SYSTEM_PROMPT,
-          })) {
-            controller.enqueue(encoder.encode(token));
-          }
-          controller.close();
-        } catch (error) {
-          controller.error(error);
-        }
-      },
-    });
-
-    return new Response(stream, {
+    const result = await completeHalaChat(messages);
+    return new Response(result.text, {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "no-store",
-        "X-AI-Provider": provider.name,
+        "X-AI-Provider": result.provider,
       },
     });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Hala is unavailable.";
-    return NextResponse.json({ error: message }, { status: 503 });
+  } catch {
+    return NextResponse.json(
+      {
+        error:
+          "Hala is unavailable. Use the interest form at /contact instead.",
+      },
+      { status: 503 },
+    );
   }
 }

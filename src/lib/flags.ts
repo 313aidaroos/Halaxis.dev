@@ -1,3 +1,5 @@
+import { cixyLlmConfigured } from "./ai/cixy-llm";
+
 /**
  * Investment-fund kill switch. Only the string "true" would allow fund money.
  * It stays false until counsel clears solicitation. It does not turn on
@@ -38,7 +40,8 @@ export function isStripeConfigured(): boolean {
 }
 
 export function isAiConfigured(): boolean {
-  const provider = (process.env.AI_PROVIDER || "anthropic").toLowerCase();
-  if (provider === "openai") return Boolean(process.env.OPENAI_API_KEY);
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  if (cixyLlmConfigured()) return true;
+  const provider = (process.env.AI_PROVIDER || "").toLowerCase();
+  if (provider === "openai") return Boolean(process.env.OPENAI_API_KEY?.trim());
+  return false;
 }

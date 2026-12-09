@@ -60,3 +60,7 @@ Entry format:
 ## 2026-10-17 — Grok (Cursor cloud agent)
 - Changed: Added `public/brand/` to the family brand-kit standard: logo-full, logo-full-white, mark, mark-white, favicon.ico, favicon-32, apple-touch-icon, icon-192, icon-512, og-image, brand.json, and README. Header, metadata icons, web manifest, and Open Graph/Twitter image use those names. Removed `src/app/icon.tsx`, `src/app/opengraph-image.tsx`, `src/app/twitter-image.tsx`, and `public/images/halaxis-monogram.png`. Banner and Facebook images are not in this kit.
 - Why: The official mark is a transparent PNG. The favicon and social image were generated cards with a solid background, and there was no apple-touch icon. One folder, the standard file names, and brand.json. Theme and layout unchanged.
+
+## 2026-12-09 — Grok (Cursor cloud agent)
+- Changed: Hala text completion now tries Cloudflare, Gemini, OpenRouter, and Groq before Anthropic (`src/lib/ai/cixy-llm.ts`, wired from chat, the venture-agent brief, and the health probe). Free models get the shorter Hala prompt. Sensitive wallet, bank, card, and trading/account text stays on Anthropic. New env names are in `.env.example` only. Chat and health `maxDuration` is 60 seconds.
+- Why: The shared Anthropic account is out of credit and returns 400 "credit balance is too low". Hala should keep answering from a free provider.
