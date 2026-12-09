@@ -36,8 +36,11 @@ export default function PrivacyPage() {
         </p>
         <p>
           Chat messages sent to the educational assistant are processed by the
-          configured model provider (Anthropic or OpenAI) and should not include
-          account numbers, government IDs, or other sensitive data.
+          configured text provider. Free providers are tried first, and
+          Anthropic is last. A message that includes a wallet balance, bank or
+          card number, or trading or account number is sent only to Anthropic.
+          Do not include account numbers, government IDs, or other sensitive
+          data.
         </p>
         <p>
           Investment-fund payments stay off while <code>ENABLE_PAYMENTS</code> is

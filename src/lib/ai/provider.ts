@@ -1,7 +1,12 @@
+/**
+ * Single-provider adapter. Live Hala chat, the venture-agent brief, and the
+ * health probe go through src/lib/ai/cixy-llm.ts. This file remains for
+ * AI_PROVIDER=openai when none of the chain keys are set.
+ */
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 
-import type { AIProvider, ChatMessage, CompleteInput } from "@/lib/ai/types";
+import type { AIProvider, ChatMessage, CompleteInput } from "./types";
 
 const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-5";
 const DEFAULT_OPENAI_MODEL = "gpt-4.1-mini";

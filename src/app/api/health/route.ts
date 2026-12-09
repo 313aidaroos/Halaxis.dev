@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
-import { createAIProvider } from "@/lib/ai/provider";
+import { probeHalaLlm } from "@/lib/ai/hala";
+
+export const maxDuration = 60;
+export const dynamic = "force-dynamic";
 
 const CACHE_TTL = 5 * 60 * 1000; // 5 min
-let cachedHealth: { anthropic: boolean; timestamp: number } | null = null;
+let cachedHealth: { anthropic: boolean; provider: string | null; timestamp: number } | null = null;
 
 export async function GET() {
   const now = Date.now();
@@ -10,20 +13,7 @@ export async function GET() {
     return NextResponse.json(cachedHealth);
   }
 
-  let anthropicOk = false;
-  try {
-    const provider = createAIProvider();
-    // Minimal test call
-    await provider.complete({
-      messages: [{ role: "user", content: "test" }],
-      system: "Respond with OK.",
-      maxTokens: 5,
-    });
-    anthropicOk = true;
-  } catch {
-    anthropicOk = false;
-  }
-
-  cachedHealth = { anthropic: anthropicOk, timestamp: now };
+  const probe = await probeHalaLlm();
+  cachedHealth = { anthropic: probe.ok, provider: probe.provider, timestamp: now };
   return NextResponse.json(cachedHealth);
 }
